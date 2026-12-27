@@ -73,6 +73,8 @@ impl Chip8 {
     pub fn execute(&mut self, opcode: DecodedOpcode) {
         match opcode.group {
             0x0 => self.execute_0xxx(opcode),
+            0x1 => self.execute_1xxx(opcode),
+            0x2 => self.execute_2xxx(opcode),
             _ => {}
         }
     }
@@ -93,6 +95,20 @@ impl Chip8 {
             // Ignored in modern emulators (NO-OP).
             _ => {}
         }
+    }
+
+    /// Execute jump instructions (1NNN)
+    fn execute_1xxx(&mut self, opcode: DecodedOpcode) {
+        // JP addr
+        self.pc = opcode.nnn;
+    }
+
+    /// Execute subroutine call instructions (2nnn)
+    fn execute_2xxx(&mut self, opcode: DecodedOpcode) {
+        // CALL addr
+        self.stack[self.sp as usize] = self.pc;
+        self.sp += 1;
+        self.pc = opcode.nnn;
     }
 }
 
